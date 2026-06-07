@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydroCalc – Kalkulator Turbin Air</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030d1a;
+    --bg2: #061428;
+    --panel: rgba(6,24,48,0.85);
+    --border: rgba(0,180,255,0.18);
+    --accent: #00c8ff;
+    --accent2: #00ff9d;
+    --accent3: #ffbe00;
+    --text: #e8f4ff;
+    --muted: #6a90b8;
+    --water: #0086c9;
+    --water-light: #00c8ff;
+    --turbine: #1e4060;
+    --glow: 0 0 20px rgba(0,200,255,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* === BG PARTICLES === */
+  #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  /* === HEADER === */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 40px 20px 20px;
+    background: linear-gradient(180deg, rgba(0,70,120,0.4) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-row {
+    display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px;
+  }
+
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 0 24px rgba(0,200,255,0.5);
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* === TABS === */
+  .tabs {
+    display: flex; justify-content: center; gap: 8px;
+    padding: 20px 20px 0;
+    position: relative; z-index: 10;
+  }
+
+  .tab-btn {
+    padding: 10px 22px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(0,200,255,0.2), rgba(0,255,157,0.1));
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* === MAIN LAYOUT === */
+  .main-container {
+    position: relative; z-index: 10;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .main-container { grid-template-columns: 1fr; }
+  }
+
+  /* === PANELS === */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .panel-title::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* === FORM === */
+  .form-group { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex; align-items: center;
+  }
+
+  .input-icon {
+    position: absolute; left: 14px;
+    font-size: 18px;
+    pointer-events: none;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 12px 60px 12px 42px;
+    background: rgba(0,30,60,0.8);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,200,255,0.1);
+    background: rgba(0,40,80,0.9);
+  }
+
+  .unit-badge {
+    position: absolute; right: 14px;
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    background: rgba(0,200,255,0.1);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  /* === SLIDER === */
+  .slider-wrap { margin-top: 8px; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%; height: 6px;
+    background: rgba(0,100,160,0.4);
+    border-radius: 3px;
+    outline: none;
+    margin-top: 4px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .slider-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  /* === BUTTON === */
+  .calc-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #006090, #009ccc);
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+
+  .calc-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,150,200,0.5);
+    background: linear-gradient(135deg, #007ab0, #00b8ee);
+  }
+
+  .calc-btn:active { transform: scale(0.98); }
+
+  .calc-btn .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: scale(0);
+    animation: rippleAnim 0.6s linear;
+    pointer-events: none;
+  }
+
+  @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+  /* === RESULT === */
+  .result-box {
+    margin-top: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(0,200,100,0.05), rgba(0,200,255,0.08));
+    border: 1px solid rgba(0,255,157,0.25);
+    border-radius: 16px;
+    display: none;
+    animation: fadeSlide 0.5s ease;
+  }
+
+  @keyframes fadeSlide { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .result-box.show { display: block; }
+
+  .result-label { font-size: 0.78rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .result-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin: 6px 0;
+  }
+
+  .result-unit { font-size: 0.85rem; color: var(--muted); }
+
+  .result-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-top: 14px;
+  }
+
+  .result-mini {
+    background: rgba(0,30,60,0.6);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+
+  .result-mini-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .result-mini-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent3);
+    margin-top: 2px;
+  }
+
+  /* === VISUALIZATION SVG === */
+  .viz-panel { grid-column: 1 / -1; }
+
+  #viz-canvas {
+    width: 100%;
+    border-radius: 16px;
+    background: rgba(1,10,25,0.9);
+    border: 1px solid var(--border);
+    display: block;
+    min-height: 320px;
+  }
+
+  /* ==================== TURBIN SVG ==================== */
+  .turbin-svg { width: 100%; height: 320px; }
+
+  /* Water flow animation */
+  @keyframes flowDown {
+    0% { transform: translateY(-20px); opacity:0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(80px); opacity:0; }
+  }
+
+  @keyframes rotateBlade {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes flowStream {
+    0% { stroke-dashoffset: 200; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes bubbleUp {
+    0% { cy: 280; opacity: 0.8; r: 3; }
+    100% { cy: 220; opacity: 0; r: 1; }
+  }
+
+  @keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes powerPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; filter: drop-shadow(0 0 8px #ffbe00); }
+  }
+
+  @keyframes waterfall {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(10px); }
+  }
+
+  .blade-group {
+    transform-origin: 430px 180px;
+    animation: rotateBlade 2s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .blade-group.spinning {
+    animation-play-state: running;
+  }
+
+  .water-drop {
+    animation: flowDown 1.2s ease-in infinite;
+    animation-play-state: paused;
+  }
+
+  .water-drop.flowing {
+    animation-play-state: running;
+  }
+
+  .water-drop:nth-child(2) { animation-delay: 0.3s; }
+  .water-drop:nth-child(3) { animation-delay: 0.6s; }
+  .water-drop:nth-child(4) { animation-delay: 0.9s; }
+
+  .power-line {
+    animation: powerPulse 1s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+
+  .power-line.active {
+    animation-play-state: running;
+  }
+
+  /* === FORMULA SECTION === */
+  .formula-panel { grid-column: 1 / -1; }
+
+  .formula-box {
+    background: rgba(0,20,45,0.7);
+    border: 1px solid rgba(0,200,255,0.2);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .formula-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .formula-eq {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent3);
+    padding: 10px 16px;
+    background: rgba(255,190,0,0.06);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent3);
+    margin-bottom: 10px;
+  }
+
+  .formula-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .formula-desc strong { color: var(--text); }
+
+  .var-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  .var-chip {
+    padding: 4px 12px;
+    background: rgba(0,200,255,0.08);
+    border: 1px solid rgba(0,200,255,0.2);
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  /* === GUIDE === */
+  .guide-step {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 16px;
+    background: rgba(0,20,45,0.5);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    transition: all 0.3s;
+  }
+
+  .guide-step:hover {
+    border-color: rgba(0,200,255,0.4);
+    background: rgba(0,30,60,0.7);
+    transform: translateX(4px);
+  }
+
+  .step-num {
+    min-width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #000;
+    flex-shrink: 0;
+  }
+
+  .step-content h4 { font-size: 0.92rem; color: var(--text); margin-bottom: 4px; }
+  .step-content p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  /* === PROGRESS BAR === */
+  .efficiency-bar-wrap { margin-top: 12px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+  .bar-track {
+    height: 8px;
+    background: rgba(0,60,100,0.5);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 1s ease;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* === NOTIFICATION === */
+  .notif {
+    position: fixed; bottom: 30px; right: 30px;
+    background: linear-gradient(135deg, rgba(0,100,60,0.9), rgba(0,160,90,0.9));
+    border: 1px solid var(--accent2);
+    border-radius: 14px;
+    padding: 14px 20px;
+    color: #fff;
+    font-size: 0.9rem;
+    display: none;
+    z-index: 100;
+    animation: slideIn 0.4s ease;
+    backdrop-filter: blur(10px);
+  }
+
+  @keyframes slideIn { from { transform: translateX(100px); opacity:0; } to { transform: translateX(0); opacity:1; } }
+
+  .notif.show { display: flex; align-items: center; gap: 10px; }
+
+  /* === WATER RIVER ANIMATION AT BOTTOM SVG === */
+  .wave-path {
+    animation: waveMove 2s linear infinite;
+    animation-play-state: paused;
+  }
+  .wave-path.active { animation-play-state: running; }
+
+  @keyframes waveMove {
+    0% { d: path("M0,10 Q50,0 100,10 Q150,20 200,10 Q250,0 300,10"); }
+    50% { d: path("M0,10 Q50,20 100,10 Q150,0 200,10 Q250,20 300,10"); }
+    100% { d: path("M0,10 Q50,0 100,10 Q150,20 200,10 Q250,0 300,10"); }
+  }
+
+  /* scroll */
+  .main-container.single { grid-template-columns: 1fr; max-width: 820px; }
+
+  /* badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .badge-blue { background: rgba(0,200,255,0.15); color: var(--accent); border: 1px solid rgba(0,200,255,0.3); }
+  .badge-green { background: rgba(0,255,157,0.12); color: var(--accent2); border: 1px solid rgba(0,255,157,0.25); }
+  .badge-gold { background: rgba(255,190,0,0.12); color: var(--accent3); border: 1px solid rgba(255,190,0,0.25); }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-row">
+    <div class="logo-icon">💧</div>
+    <h1>HYDRO<span style="color:var(--accent2)">CALC</span></h1>
+  </div>
+  <p class="subtitle">⚡ Kalkulator Estimasi Daya Listrik Turbin Air · Mekanika Fluida 2024/2025</p>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('calculator')">🔢 Kalkulator</button>
+  <button class="tab-btn" onclick="switchTab('formula')">📐 Rumus & Teori</button>
+  <button class="tab-btn" onclick="switchTab('guide')">📖 Panduan</button>
+</div>
+
+<!-- ======= TAB: KALKULATOR ======= -->
+<div id="tab-calculator" class="tab-content active">
+  <div class="main-container">
+
+    <!-- INPUT PANEL -->
+    <div class="panel">
+      <div class="panel-title">Parameter Input</div>
+
+      <div class="form-group">
+        <label>💧 Debit Air (Q)</label>
+        <div class="input-wrap">
+          <span class="input-icon">🌊</span>
+          <input type="number" id="debit" placeholder="Contoh: 10" min="0" step="0.01" value="">
+          <span class="unit-badge">m³/s</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="debit-slider" min="0.1" max="100" step="0.1" value="10" oninput="syncInput('debit','debit-slider')">
+          <div class="slider-labels"><span>0.1</span><span>50</span><span>100 m³/s</span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>⬆️ Head Turbin (H)</label>
+        <div class="input-wrap">
+          <span class="input-icon">📏</span>
+          <input type="number" id="head" placeholder="Contoh: 50" min="0" step="0.1" value="">
+          <span class="unit-badge">m</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="head-slider" min="1" max="500" step="1" value="50" oninput="syncInput('head','head-slider')">
+          <div class="slider-labels"><span>1</span><span>250</span><span>500 m</span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>⚙️ Efisiensi Turbin (η)</label>
+        <div class="input-wrap">
+          <span class="input-icon">🎯</span>
+          <input type="number" id="efisiensi" placeholder="Contoh: 85" min="1" max="100" step="1" value="">
+          <span class="unit-badge">%</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="efisiensi-slider" min="1" max="100" step="1" value="85" oninput="syncInput('efisiensi','efisiensi-slider')">
+          <div class="slider-labels"><span>1%</span><span>50%</span><span>100%</span></div>
+        </div>
+        <div class="efficiency-bar-wrap">
+          <div class="bar-label"><span>Efisiensi</span><span id="eff-val">—</span></div>
+          <div class="bar-track"><div class="bar-fill" id="eff-bar"></div></div>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calculate(event)" id="calc-btn">
+        ⚡ HITUNG DAYA TURBIN
+      </button>
+
+      <div class="result-box" id="result-box">
+        <div class="result-label">Estimasi Daya Listrik Dihasilkan</div>
+        <div class="result-value" id="result-val">—</div>
+        <div class="result-unit" id="result-unit">kilowatt (kW)</div>
+        <div class="result-grid">
+          <div class="result-mini">
+            <div class="result-mini-label">Daya Hidraulik</div>
+            <div class="result-mini-val" id="r-hidro">—</div>
+          </div>
+          <div class="result-mini">
+            <div class="result-mini-label">Daya Output</div>
+            <div class="result-mini-val" id="r-output">—</div>
+          </div>
+          <div class="result-mini">
+            <div class="result-mini-label">Energi / Jam</div>
+            <div class="result-mini-val" id="r-energi">—</div>
+          </div>
+          <div class="result-mini">
+            <div class="result-mini-label">Kategori PLTA</div>
+            <div class="result-mini-val" id="r-kategori">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISUALIZATION PANEL -->
+    <div class="panel">
+      <div class="panel-title">Visualisasi Sistem Turbin Air</div>
+
+      <svg class="turbin-svg" viewBox="0 0 580 320" xmlns="http://www.w3.org/2000/svg" id="turbin-viz">
+        <defs>
+          <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0a2a4a"/>
+            <stop offset="100%" stop-color="#061828"/>
+          </linearGradient>
+          <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0055a0"/>
+            <stop offset="50%" stop-color="#0088cc"/>
+            <stop offset="100%" stop-color="#0055a0"/>
+          </linearGradient>
+          <linearGradient id="turbineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2a5080"/>
+            <stop offset="100%" stop-color="#1a3555"/>
+          </linearGradient>
+          <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00aacc"/>
+            <stop offset="100%" stop-color="#0077aa"/>
+          </linearGradient>
+          <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2a5080"/>
+            <stop offset="100%" stop-color="#1a3555"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow2">
+            <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#00c8ff"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="580" height="320" fill="url(#skyGrad)" rx="14"/>
+
+        <!-- Mountain / terrain -->
+        <path d="M0,200 Q40,140 80,160 Q120,180 140,150 Q160,120 200,160 Q240,200 580,200 L580,320 L0,320 Z" fill="#0a2235"/>
+        <path d="M0,220 Q60,200 100,210 Q140,220 160,205 Q180,190 220,210 Q260,230 580,220 L580,320 L0,320 Z" fill="#071820"/>
+
+        <!-- Reservoir (Dam) - LEFT SIDE -->
+        <rect x="30" y="80" width="20" height="130" fill="#1a3a5c" stroke="#2a5a8c" stroke-width="1.5"/>
+        <rect x="0" y="90" width="50" height="110" fill="url(#waterGrad)" opacity="0.8"/>
+        <path d="M0,92 Q12,88 25,92 Q38,96 50,92" stroke="#00aaff" stroke-width="1.5" fill="none" opacity="0.8"/>
+        <path d="M0,98 Q12,94 25,98 Q38,102 50,98" stroke="#0088cc" stroke-width="1" fill="none" opacity="0.5"/>
+        <text x="10" y="88" font-family="JetBrains Mono" font-size="8" fill="#00c8ff" opacity="0.8">▼ Reservoir</text>
+
+        <!-- PENSTOCK PIPE -->
+        <path d="M50,150 Q80,155 130,170 Q180,185 250,180 L260,190 L250,193 Q180,198 130,183 Q80,168 50,163 Z"
+              fill="url(#pipeGrad)" stroke="#2a6090" stroke-width="1"/>
+        <path d="M50,152 Q100,157 160,172 Q200,183 250,182" stroke="#3a80b0" stroke-width="1" fill="none" opacity="0.6"/>
+
+        <!-- Water flowing through pipe -->
+        <g id="pipe-flow">
+          <circle class="water-drop" cx="80" cy="160" r="3" fill="#00aaff" opacity="0.9"/>
+          <circle class="water-drop" cx="130" cy="168" r="3" fill="#00ccff" opacity="0.9"/>
+          <circle class="water-drop" cx="180" cy="175" r="3" fill="#00aaff" opacity="0.9"/>
+          <circle class="water-drop" cx="230" cy="180" r="3" fill="#00ccff" opacity="0.9"/>
+        </g>
+
+        <!-- TURBINE HOUSING -->
+        <ellipse cx="300" cy="185" rx="50" ry="48" fill="url(#turbineGrad)" stroke="#2a6090" stroke-width="2"/>
+        <ellipse cx="300" cy="185" rx="44" ry="42" fill="#0a2040" stroke="#1a4070" stroke-width="1"/>
+
+        <!-- TURBINE BLADES -->
+        <g class="blade-group" id="blade-group" style="transform-origin:300px 185px">
+          <path d="M300,185 L290,150 Q295,148 302,150 Z" fill="url(#bladeGrad)" opacity="0.9"/>
+          <path d="M300,185 L330,162 Q332,168 330,174 Z" fill="url(#bladeGrad)" opacity="0.9"/>
+          <path d="M300,185 L328,208 Q323,212 318,210 Z" fill="url(#bladeGrad)" opacity="0.9"/>
+          <path d="M300,185 L300,220 Q294,220 290,218 Z" fill="url(#bladeGrad)" opacity="0.9"/>
+          <path d="M300,185 L270,208 Q268,202 270,196 Z" fill="url(#bladeGrad)" opacity="0.9"/>
+          <path d="M300,185 L272,162 Q278,158 282,160 Z" fill="url(#bladeGrad)" opacity="0.9"/>
+          <circle cx="300" cy="185" r="10" fill="#1a5080" stroke="#00aacc" stroke-width="2"/>
+          <circle cx="300" cy="185" r="5" fill="#00aacc"/>
+        </g>
+
+        <!-- NOZZLE arrow -->
+        <path d="M255,183 L265,185" stroke="#00c8ff" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+        <text x="225" y="178" font-family="JetBrains Mono" font-size="7" fill="#00c8ff" opacity="0.9">Aliran Air</text>
+
+        <!-- TAILRACE -->
+        <path d="M260,230 Q280,235 300,233 Q320,231 340,235 Q360,239 380,235 L390,240 Q370,245 340,242 Q320,238 300,240 Q280,242 260,237 Z"
+              fill="#0055a0" opacity="0.8"/>
+        <text x="290" y="252" font-family="JetBrains Mono" font-size="7" fill="#0088cc" opacity="0.9">Tailrace</text>
+
+        <!-- HEAD indicator -->
+        <line x1="55" y1="100" x2="55" y2="230" stroke="#ffbe00" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.8"/>
+        <polygon points="52,100 58,100 55,92" fill="#ffbe00" opacity="0.8"/>
+        <polygon points="52,230 58,230 55,238" fill="#ffbe00" opacity="0.8"/>
+        <text x="60" y="168" font-family="JetBrains Mono" font-size="8" fill="#ffbe00" font-weight="bold">H</text>
+        <text x="58" y="178" font-family="JetBrains Mono" font-size="7" fill="#ffbe00" opacity="0.7">(Head)</text>
+
+        <!-- GENERATOR -->
+        <rect x="360" y="160" width="70" height="50" rx="8" fill="#1a3a5c" stroke="#2a6090" stroke-width="1.5"/>
+        <rect x="368" y="168" width="54" height="34" rx="5" fill="#0d2540"/>
+        <text x="395" y="183" font-family="Orbitron" font-size="9" fill="#00c8ff" text-anchor="middle" font-weight="bold">GEN</text>
+        <text x="395" y="194" font-family="JetBrains Mono" font-size="7" fill="#6a90b8" text-anchor="middle">~AC</text>
+
+        <!-- SHAFT -->
+        <rect x="348" y="181" width="14" height="8" rx="3" fill="#2a5080" stroke="#3a70a0" stroke-width="1"/>
+        <circle cx="355" cy="185" r="3" fill="#00aacc" id="shaft-dot" opacity="0.5"/>
+
+        <!-- POWER LINES -->
+        <g class="power-line" id="power-lines">
+          <line x1="440" y1="183" x2="470" y2="183" stroke="#ffbe00" stroke-width="2" stroke-dasharray="5,3"/>
+          <line x1="468" y1="100" x2="490" y2="175" stroke="#555" stroke-width="1.5"/>
+          <line x1="490" y1="175" x2="512" y2="100" stroke="#555" stroke-width="1.5"/>
+          <rect x="478" y="94" width="4" height="8" fill="#888"/>
+          <line x1="468" y1="103" x2="512" y2="103" stroke="#888" stroke-width="1.5"/>
+          <path d="M468,103 Q480,110 490,107 Q500,104 512,110" stroke="#ffbe00" stroke-width="1.5" fill="none" stroke-dasharray="4,2"/>
+          <text x="452" y="200" font-family="Orbitron" font-size="14" fill="#ffbe00" filter="url(#glow)">⚡</text>
+        </g>
+
+        <!-- HOUSE / CITY -->
+        <g opacity="0.8">
+          <rect x="510" y="112" width="30" height="20" fill="#1a3055"/>
+          <polygon points="510,112 525,100 540,112" fill="#1a3560"/>
+          <rect x="519" y="120" width="8" height="12" fill="#0a1830"/>
+          <rect x="513" y="115" width="5" height="5" fill="#ffbe00" opacity="0.6" id="house-light"/>
+          <rect x="522" y="115" width="5" height="5" fill="#ffbe00" opacity="0.6" id="house-light2"/>
+        </g>
+        <text x="516" y="142" font-family="JetBrains Mono" font-size="7" fill="#6a90b8">Kota</text>
+
+        <!-- Labels -->
+        <g font-family="JetBrains Mono" font-size="8">
+          <rect x="267" y="139" width="66" height="16" rx="4" fill="rgba(0,50,100,0.7)" stroke="#1a4070"/>
+          <text x="300" y="151" fill="#00c8ff" text-anchor="middle">Turbin Air</text>
+          <rect x="358" y="143" width="72" height="16" rx="4" fill="rgba(0,50,100,0.7)" stroke="#1a4070"/>
+          <text x="394" y="155" fill="#00ffaa" text-anchor="middle">Generator</text>
+        </g>
+
+        <text x="115" y="158" font-family="JetBrains Mono" font-size="8" fill="#00c8ff" opacity="0.9" transform="rotate(-10,115,158)">Q (Debit)</text>
+
+        <!-- Status -->
+        <rect x="10" y="294" width="560" height="18" rx="5" fill="rgba(0,20,50,0.6)"/>
+        <text id="status-text" x="290" y="307" font-family="JetBrains Mono" font-size="8" fill="#6a90b8" text-anchor="middle">
+          Masukkan nilai dan tekan HITUNG untuk memulai animasi
+        </text>
+      </svg>
+
+      <!-- Mini Info Cards -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:14px;">
+        <div style="background:rgba(0,20,45,0.7); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:center;">
+          <div style="font-size:1.4rem;">🌊</div>
+          <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">DEBIT AIR</div>
+          <div style="font-family:'JetBrains Mono'; font-size:0.9rem; color:var(--accent); margin-top:2px;" id="info-debit">— m³/s</div>
+        </div>
+        <div style="background:rgba(0,20,45,0.7); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:center;">
+          <div style="font-size:1.4rem;">📏</div>
+          <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">HEAD</div>
+          <div style="font-family:'JetBrains Mono'; font-size:0.9rem; color:var(--accent3); margin-top:2px;" id="info-head">— m</div>
+        </div>
+        <div style="background:rgba(0,20,45,0.7); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:center;">
+          <div style="font-size:1.4rem;">⚙️</div>
+          <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">EFISIENSI</div>
+          <div style="font-family:'JetBrains Mono'; font-size:0.9rem; color:var(--accent2); margin-top:2px;" id="info-eff">— %</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======= TAB: FORMULA ======= -->
+<div id="tab-formula" class="tab-content">
+  <div class="main-container single">
+    <div class="panel formula-panel">
+      <div class="panel-title">Dasar Teori & Rumus</div>
+
+      <div class="formula-box">
+        <div class="formula-title">1. RUMUS UTAMA — DAYA TURBIN AIR</div>
+        <div class="formula-eq">P = ρ × g × Q × H × η</div>
+        <div class="formula-desc">
+          Daya listrik yang dihasilkan oleh turbin air dihitung dengan mengalikan seluruh parameter fluida.
+          <strong>Semakin besar debit, head, dan efisiensi — semakin besar daya yang dihasilkan.</strong>
+        </div>
+        <div class="var-list">
+          <span class="var-chip">P = Daya (Watt)</span>
+          <span class="var-chip">ρ = 1000 kg/m³ (air)</span>
+          <span class="var-chip">g = 9.81 m/s²</span>
+          <span class="var-chip">Q = Debit (m³/s)</span>
+          <span class="var-chip">H = Head (m)</span>
+          <span class="var-chip">η = Efisiensi (0–1)</span>
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-title">2. DAYA HIDRAULIK (TANPA EFISIENSI)</div>
+        <div class="formula-eq">P_hidraulik = ρ × g × Q × H</div>
+        <div class="formula-desc">
+          Daya hidraulik adalah energi kinetik dan potensial maksimum yang dimiliki air sebelum memasuki turbin.
+          Ini adalah nilai teoritis ideal jika efisiensi 100%.
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-title">3. HEAD TURBIN</div>
+        <div class="formula-eq">H = z₁ - z₂ + (P₁-P₂)/(ρg) + (v₁²-v₂²)/(2g)</div>
+        <div class="formula-desc">
+          Head total merupakan perbedaan energi fluida antara titik masuk dan keluar turbin.
+          Untuk penyederhanaan, dalam aplikasi ini <strong>H adalah selisih ketinggian efektif (m)</strong>.
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-title">4. KONVERSI SATUAN DAYA</div>
+        <div class="formula-eq">1 kW = 1000 W    |    1 MW = 1000 kW</div>
+        <div class="formula-desc">
+          Aplikasi ini menampilkan hasil dalam <strong>Watt (W)</strong>, <strong>Kilowatt (kW)</strong>, dan <strong>Megawatt (MW)</strong>
+          tergantung pada besarnya nilai yang dihitung. Energi per jam = P × 1 jam (kWh).
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-title">5. KATEGORI PLTA BERDASARKAN DAYA</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+          <div style="padding:10px; background:rgba(0,200,255,0.06); border-radius:8px; border-left:3px solid var(--accent);">
+            <div style="font-size:0.8rem; color:var(--accent); font-weight:600;">Femto/Piko PLTA</div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">P &lt; 5 kW</div>
+          </div>
+          <div style="padding:10px; background:rgba(0,255,157,0.05); border-radius:8px; border-left:3px solid var(--accent2);">
+            <div style="font-size:0.8rem; color:var(--accent2); font-weight:600;">Mikro PLTA</div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">5 kW – 100 kW</div>
+          </div>
+          <div style="padding:10px; background:rgba(255,190,0,0.06); border-radius:8px; border-left:3px solid var(--accent3);">
+            <div style="font-size:0.8rem; color:var(--accent3); font-weight:600;">Mini PLTA</div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">100 kW – 1 MW</div>
+          </div>
+          <div style="padding:10px; background:rgba(255,80,80,0.05); border-radius:8px; border-left:3px solid #ff5050;">
+            <div style="font-size:0.8rem; color:#ff7070; font-weight:600;">PLTA Besar</div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">P &gt; 1 MW</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= TAB: PANDUAN ======= -->
+<div id="tab-guide" class="tab-content">
+  <div class="main-container single">
+    <div class="panel">
+      <div class="panel-title">Panduan Penggunaan Aplikasi</div>
+
+      <div class="guide-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Masukkan Debit Air (Q)</h4>
+          <p>Debit air adalah volume air yang mengalir per satuan waktu dalam satuan <strong>m³/s</strong>. Gunakan slider atau ketik langsung nilainya. Contoh: Sungai kecil ~ 1–10 m³/s, sungai besar ~ 50–500 m³/s.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Masukkan Head Turbin (H)</h4>
+          <p>Head adalah tinggi jatuh air efektif dalam satuan <strong>meter (m)</strong>. Ini adalah selisih ketinggian antara permukaan reservoir dengan posisi turbin. Semakin tinggi head, semakin besar energi potensial air.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Masukkan Efisiensi Turbin (η)</h4>
+          <p>Efisiensi turbin dalam satuan <strong>persen (%)</strong>, mulai dari 1–100%. Turbin modern memiliki efisiensi 80–95%. Efisiensi menunjukkan seberapa besar energi air yang dapat dikonversi menjadi listrik.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Tekan Tombol HITUNG</h4>
+          <p>Klik tombol <strong>"⚡ HITUNG DAYA TURBIN"</strong> untuk memulai kalkulasi. Animasi turbin dan aliran air akan berjalan otomatis. Hasil daya ditampilkan dalam Watt, kW, atau MW.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Baca Hasil Kalkulasi</h4>
+          <p>Hasil mencakup <strong>Daya Output (P)</strong>, Daya Hidraulik teoritis, Energi per jam (kWh), dan Kategori PLTA. Semakin tinggi nilai Q, H, dan η → semakin besar daya yang dihasilkan.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <h4>Lihat Visualisasi Animasi</h4>
+          <p>Panel kanan (atau bawah di mobile) menampilkan diagram sistem turbin air lengkap: reservoir → pipa penstock → turbin → generator → transmisi listrik → kota. Turbin berputar sesuai animasi ketika kalkulasi dijalankan.</p>
+        </div>
+      </div>
+
+      <!-- Quick example -->
+      <div style="margin-top:20px; padding:18px; background:rgba(0,200,100,0.06); border:1px solid rgba(0,200,100,0.2); border-radius:14px;">
+        <div style="font-family:'Orbitron',sans-serif; font-size:0.78rem; color:var(--accent2); letter-spacing:1.5px; margin-bottom:12px;">📋 CONTOH PERHITUNGAN</div>
+        <div style="font-family:'JetBrains Mono', monospace; font-size:0.85rem; line-height:2; color:var(--muted);">
+          <span style="color:var(--text);">Q</span> = 10 m³/s<br>
+          <span style="color:var(--text);">H</span> = 50 m<br>
+          <span style="color:var(--text);">η</span> = 85% = 0.85<br>
+          <span style="color:var(--text);">ρ</span> = 1000 kg/m³, <span style="color:var(--text);">g</span> = 9.81 m/s²<br><br>
+          <span style="color:var(--accent3);">P = 1000 × 9.81 × 10 × 50 × 0.85</span><br>
+          <span style="color:var(--accent3);">P = 4.169.250 W ≈ <strong style="color:var(--accent2);">4.169,25 kW</strong></span>
+        </div>
+        <button onclick="fillExample()" style="margin-top:12px; padding:8px 18px; background:linear-gradient(135deg,rgba(0,200,100,0.2),rgba(0,200,255,0.15)); border:1px solid rgba(0,200,100,0.3); border-radius:8px; color:var(--accent2); font-family:'Space Grotesk'; font-size:0.82rem; cursor:pointer; transition:all 0.3s;" onmouseover="this.style.background='rgba(0,200,100,0.25)'" onmouseout="this.style.background='linear-gradient(135deg,rgba(0,200,100,0.2),rgba(0,200,255,0.15))'">
+          ✨ Coba Contoh Ini
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <span>⚡</span>
+  <span id="notif-text">Kalkulasi berhasil!</span>
+</div>
+
+<script>
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+const particles = [];
+for (let i = 0; i < 60; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: Math.random() * 0.2 + 0.1,
+    alpha: Math.random() * 0.5 + 0.1,
+    color: Math.random() > 0.5 ? '#00c8ff' : '#00ff9d'
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+    p.x += p.vx; p.y += p.vy;
+    if (p.y > canvas.height) { p.y = -5; p.x = Math.random() * canvas.width; }
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function syncInput(inputId, sliderId) {
+  const slider = document.getElementById(sliderId);
+  const input = document.getElementById(inputId);
+  input.value = slider.value;
+  if (inputId === 'efisiensi') updateEffBar(slider.value);
+}
+
+document.getElementById('debit').addEventListener('input', () => {
+  const v = parseFloat(document.getElementById('debit').value) || 0;
+  document.getElementById('debit-slider').value = Math.min(v, 100);
+});
+document.getElementById('head').addEventListener('input', () => {
+  const v = parseFloat(document.getElementById('head').value) || 0;
+  document.getElementById('head-slider').value = Math.min(v, 500);
+});
+document.getElementById('efisiensi').addEventListener('input', () => {
+  const v = parseFloat(document.getElementById('efisiensi').value) || 0;
+  document.getElementById('efisiensi-slider').value = Math.min(v, 100);
+  updateEffBar(v);
+});
+
+function updateEffBar(val) {
+  const pct = Math.min(Math.max(val, 0), 100);
+  document.getElementById('eff-bar').style.width = pct + '%';
+  document.getElementById('eff-val').textContent = pct + '%';
+  const bar = document.getElementById('eff-bar');
+  if (pct < 40) bar.style.background = 'linear-gradient(90deg,#ff4444,#ff7744)';
+  else if (pct < 70) bar.style.background = 'linear-gradient(90deg,#ffbe00,#ffdd55)';
+  else bar.style.background = 'linear-gradient(90deg,var(--accent),var(--accent2))';
+}
+
+function calculate(e) {
+  const btn = document.getElementById('calc-btn');
+  const ripple = document.createElement('span');
+  ripple.classList.add('ripple');
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 700);
+
+  const Q = parseFloat(document.getElementById('debit').value);
+  const H = parseFloat(document.getElementById('head').value);
+  const eta = parseFloat(document.getElementById('efisiensi').value);
+
+  if (!Q || Q <= 0 || !H || H <= 0 || !eta || eta <= 0 || eta > 100) {
+    showNotif('⚠️ Masukkan nilai yang valid!', false);
+    return;
+  }
+
+  const rho = 1000, g = 9.81;
+  const P_hidro = rho * g * Q * H;
+  const P_output = P_hidro * (eta / 100);
+  const P_kwh = P_output / 1000;
+
+  let displayVal, displayUnit;
+  if (P_output >= 1e6) {
+    displayVal = (P_output / 1e6).toFixed(3);
+    displayUnit = 'Megawatt (MW)';
+  } else if (P_output >= 1000) {
+    displayVal = (P_output / 1000).toFixed(2);
+    displayUnit = 'Kilowatt (kW)';
+  } else {
+    displayVal = P_output.toFixed(2);
+    displayUnit = 'Watt (W)';
+  }
+
+  let cat;
+  if (P_kwh < 5) cat = '🔵 Femto/Piko';
+  else if (P_kwh < 100) cat = '🟢 Mikro PLTA';
+  else if (P_kwh < 1000) cat = '🟡 Mini PLTA';
+  else cat = '🔴 PLTA Besar';
+
+  animateCount('result-val', 0, parseFloat(displayVal), displayVal.includes('.') ? (displayVal.split('.')[1].length) : 0, 1200);
+
+  document.getElementById('result-unit').textContent = displayUnit;
+  document.getElementById('r-hidro').textContent = formatPower(P_hidro);
+  document.getElementById('r-output').textContent = formatPower(P_output);
+  document.getElementById('r-energi').textContent = P_kwh.toFixed(2) + ' kWh/jam';
+  document.getElementById('r-kategori').textContent = cat;
+  document.getElementById('result-box').classList.add('show');
+
+  document.getElementById('info-debit').textContent = Q + ' m³/s';
+  document.getElementById('info-head').textContent = H + ' m';
+  document.getElementById('info-eff').textContent = eta + '%';
+
+  startTurbineAnimation(Q, H, eta);
+  showNotif('⚡ Kalkulasi berhasil! P = ' + formatPower(P_output));
+}
+
+function formatPower(w) {
+  if (w >= 1e6) return (w/1e6).toFixed(3) + ' MW';
+  if (w >= 1000) return (w/1000).toFixed(2) + ' kW';
+  return w.toFixed(2) + ' W';
+}
+
+function animateCount(id, from, to, decimals, dur) {
+  const el = document.getElementById(id);
+  const start = performance.now();
+  function frame(now) {
+    const t = Math.min((now - start) / dur, 1);
+    const ease = 1 - Math.pow(1-t, 3);
+    const val = from + (to - from) * ease;
+    el.textContent = val.toFixed(decimals);
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function startTurbineAnimation(Q, H, eta) {
+  const bladeGroup = document.getElementById('blade-group');
+  const powerLines = document.getElementById('power-lines');
+  const waterDrops = document.querySelectorAll('.water-drop');
+
+  const power = Q * H * (eta/100);
+  let speed = Math.max(0.3, 4 - Math.log(power + 1) * 0.3);
+  speed = Math.min(speed, 3);
+
+  bladeGroup.classList.add('spinning');
+  bladeGroup.style.animationDuration = speed + 's';
+  waterDrops.forEach(d => d.classList.add('flowing'));
+  powerLines.classList.add('active');
+
+  document.getElementById('status-text').textContent =
+    `⚡ Turbin berputar • Q=${Q} m³/s • H=${H} m • η=${eta}% → P=${formatPower(1000*9.81*Q*H*eta/100)}`;
+
+  const hl = document.getElementById('house-light');
+  const hl2 = document.getElementById('house-light2');
+  if (hl) { hl.style.opacity = '1'; hl2.style.opacity = '1'; }
+}
+
+function showNotif(msg, success = true) {
+  const n = document.getElementById('notif');
+  const t = document.getElementById('notif-text');
+  t.textContent = msg;
+  n.style.background = success
+    ? 'linear-gradient(135deg,rgba(0,100,60,0.95),rgba(0,160,90,0.9))'
+    : 'linear-gradient(135deg,rgba(120,40,0,0.95),rgba(180,60,0,0.9))';
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3500);
+}
+
+function fillExample() {
+  document.getElementById('debit').value = 10;
+  document.getElementById('head').value = 50;
+  document.getElementById('efisiensi').value = 85;
+  document.getElementById('debit-slider').value = 10;
+  document.getElementById('head-slider').value = 50;
+  document.getElementById('efisiensi-slider').value = 85;
+  updateEffBar(85);
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-calculator').classList.add('active');
+  document.querySelectorAll('.tab-btn')[0].classList.add('active');
+}
+
+updateEffBar(0);
+</script>
+</body>
+</html>
